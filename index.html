@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歌词押韵助手 | Lyrics Rhyme Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 引入拼音库 -->
+    <script src="https://unpkg.com/pinyin-pro@3.18.2/dist/index.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🎵 歌词押韵助手</h1>
+            <p class="subtitle">为你的创作提供押韵灵感</p>
+        </header>
+
+        <!-- 搜索区域 -->
+        <section class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="输入词语，如：梦想、远方、爱情..." autocomplete="off">
+                <button id="searchBtn" class="btn-primary">🔍 搜索押韵</button>
+            </div>
+            
+            <div class="options">
+                <label class="option-item">
+                    <input type="radio" name="rhymeType" value="narrow" checked>
+                    <span>窄韵 (精确)</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="rhymeType" value="wide">
+                    <span>宽韵 (近似)</span>
+                </label>
+                <label class="option-item">
+                    <input type="radio" name="rhymeType" value="super-wide">
+                    <span>超宽韵 (更松)</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 统计信息 -->
+        <section class="stats-section" id="statsSection" style="display: none;">
+            <div class="stats-content">
+                <span class="stats-item">搜索词：<strong id="searchWord">-</strong></span>
+                <span class="stats-item">韵脚：<strong id="rhymePattern">-</strong></span>
+                <span class="stats-item">结果数：<strong id="resultCount">0</strong></span>
+            </div>
+        </section>
+
+        <!-- 结果区域 -->
+        <section class="results-section" id="resultsSection">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🎤</div>
+                <p>输入词语开始探索押韵灵感</p>
+                <p class="empty-hint">试试："星空"、"离别"、"青春"、"永恒"</p>
+            </div>
+            
+            <!-- 分类标签页 -->
+            <div class="category-tabs" id="categoryTabs" style="display: none;">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="words">
+                        <span class="tab-icon">📚</span>
+                        <span class="tab-text">词汇</span>
+                        <span class="tab-count" id="wordsCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="inspiration">
+                        <span class="tab-icon">✨</span>
+                        <span class="tab-text">灵感短语</span>
+                        <span class="tab-count" id="inspirationCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="lyrics">
+                        <span class="tab-icon">🎵</span>
+                        <span class="tab-text">歌词片段</span>
+                        <span class="tab-count" id="lyricsCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="lyricGold">
+                        <span class="tab-icon">🏆</span>
+                        <span class="tab-text">歌词金句</span>
+                        <span class="tab-count" id="lyricGoldCount">0</span>
+                    </button>
+                </div>
+                
+                <div class="tab-contents">
+                    <div class="tab-content active" id="wordsTab">
+                        <div class="results-list" id="wordsList"></div>
+                        <div class="load-more" id="wordsLoadMore" style="display: none;">
+                            <button class="btn-secondary load-more-btn">加载更多</button>
+                            <span class="load-hint"></span>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="inspirationTab">
+                        <div class="results-list" id="inspirationList"></div>
+                        <div class="load-more" id="inspirationLoadMore" style="display: none;">
+                            <button class="btn-secondary load-more-btn">加载更多</button>
+                            <span class="load-hint"></span>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="lyricsTab">
+                        <div class="results-list" id="lyricsList"></div>
+                        <div class="load-more" id="lyricsLoadMore" style="display: none;">
+                            <button class="btn-secondary load-more-btn">加载更多</button>
+                            <span class="load-hint"></span>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="lyricGoldTab">
+                        <div class="results-list" id="lyricGoldList"></div>
+                        <div class="load-more" id="lyricGoldLoadMore" style="display: none;">
+                            <button class="btn-secondary load-more-btn">加载更多</button>
+                            <span class="load-hint"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 旧的结果列表（兼容） -->
+            <div class="results-list" id="resultsList" style="display: none;"></div>
+            <div class="load-more" id="loadMoreSection" style="display: none;">
+                <button id="loadMoreBtn" class="btn-secondary">加载更多</button>
+                <span class="load-hint" id="loadHint"></span>
+            </div>
+        </section>
+
+        <!-- 词库管理 -->
+        <section class="dictionary-section" id="dictionarySection">
+            <div class="section-header">
+                <h3>📚 词库管理</h3>
+                <button id="toggleDictBtn" class="btn-text">展开 ▼</button>
+            </div>
+            <div class="dictionary-content" id="dictionaryContent" style="display: none;">
+                <div class="dict-stats">
+                    <span>词库数量：<strong id="dictCount">0</strong> 词</span>
+                    <span>歌词数量：<strong id="lyricsCount">0</strong> 句</span>
+                </div>
+                <div class="dict-actions">
+                    <button id="exportDictBtn" class="btn-outline">📥 导出词库</button>
+                    <button id="importDictBtn" class="btn-outline">📤 导入词库</button>
+                    <button id="resetDictBtn" class="btn-outline btn-danger">🔄 重置默认</button>
+                </div>
+                <div class="dict-add">
+                    <h4>添加自定义词汇</h4>
+                    <div class="add-form">
+                        <input type="text" id="customWord" placeholder="词汇">
+                        <input type="text" id="customCategory" placeholder="分类（可选）">
+                        <select id="customPopularity">
+                            <option value="3">🔥 热门</option>
+                            <option value="2" selected>⭐ 常用</option>
+                            <option value="1">💫 一般</option>
+                        </select>
+                        <button id="addWordBtn" class="btn-primary">添加</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 使用说明 -->
+        <section class="help-section" id="helpSection">
+            <div class="section-header">
+                <h3>❓ 使用说明</h3>
+                <button id="toggleHelpBtn" class="btn-text">展开 ▼</button>
+            </div>
+            <div class="help-content" id="helpContent" style="display: none;">
+                <div class="help-grid">
+                    <div class="help-item">
+                        <h4>🎯 窄韵 vs 宽韵</h4>
+                        <p><strong>窄韵</strong>：韵母完全相同，如"花(hua)"和"家(jia)"</p>
+                        <p><strong>宽韵</strong>：韵母相近即可，如"ang/an"、"in/ing"</p>
+                    </div>
+                    <div class="help-item">
+                        <h4>📊 排序规则</h4>
+                        <p>结果按<strong>热门程度</strong>和<strong>韵母匹配度</strong>综合排序</p>
+                        <p>🔥热门 > ⭐常用 > 💫一般</p>
+                    </div>
+                    <div class="help-item">
+                        <h4>💾 离线使用</h4>
+                        <p>首次加载后，词库会存储在浏览器中</p>
+                        <p>无需网络即可使用全部功能</p>
+                    </div>
+                    <div class="help-item">
+                        <h4>📝 自定义词库</h4>
+                        <p>可导入/导出自定义词汇</p>
+                        <p>支持批量添加个人常用词汇</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>🦐 歌词押韵助手 - 本地离线版</p>
+            <p class="footer-hint">所有数据存储在本地浏览器中</p>
+        </footer>
+    </div>
+
+    <!-- 隐藏的文件输入 -->
+    <input type="file" id="fileInput" accept=".json" style="display: none;">
+
+    <script src="rhyme-data.js"></script>
+    <script src="rhyme-engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
